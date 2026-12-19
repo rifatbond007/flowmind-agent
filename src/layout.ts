@@ -1,0 +1,72 @@
+// Works out where every box and arrow goes, so the AI never has to think about coordinates.
+import dagre from '@dagrejs/dagre'
+import type { Diagram, DiagramEdge, DiagramNode } from '../shared/diagram.ts'
+
+const H = 52
+const PAD = 8
+const GAP = 6 // room for the arrowhead
+
+export interface Point { x: number; y: number }
+export interface PlacedNode extends DiagramNode { x: number; y: number; w: number; h: number; rank: number }
+export interface PlacedEdge extends DiagramEdge { d: string; rank: number; span: number; labelAt: Point | null }
+export interface Placed { width: number; height: number; nodes: PlacedNode[]; edges: PlacedEdge[] }
+
+export const labelWidth = (text: string) => text.length * 5.8 + 10
+
+/** A smooth left-to-right curve through the points. */
+function curve(points: Point[]): string {
+  const [first, ...rest] = points
+  if (!first) return ''
+  let d = `M${first.x},${first.y}`
+  let prev = first
+  for (const p of rest) {
+    const mx = (prev.x + p.x) / 2
+    d += ` C${mx},${prev.y} ${mx},${p.y} ${p.x},${p.y}`
+    prev = p
+  }
+  return d
+}
+
+export function layout(diagram: Diagram): Placed {
+  // One width for all boxes keeps the grid look; it grows to fit the longest text.
+  const w = Math.max(124, ...diagram.nodes.map((n) => Math.max(n.label.length * 7.3, n.sub.length * 5.6) + 20))
+
+  const g = new dagre.graphlib.Graph({ multigraph: true })
+  g.setGraph({ rankdir: 'LR', nodesep: 22, ranksep: 44, edgesep: 12, marginx: PAD, marginy: PAD })
+  for (const n of diagram.nodes) g.setNode(n.id, { width: w, height: H })
+  diagram.edges.forEach((e, i) => {
+    g.setEdge(e.from, e.to, { width: e.label ? labelWidth(e.label) : 0, height: e.label ? 16 : 0, labelpos: 'c' }, `e${i}`)
+  })
+  dagre.layout(g)
+
+  const columns = [...new Set(diagram.nodes.map((n) => Math.round(g.node(n.id).x)))].sort((a, b) => a - b)
+  const rankOf = (id: string) => columns.indexOf(Math.round(g.node(id).x))
+
+  const nodes = diagram.nodes.map((n) => {
+    const p = g.node(n.id)
+    return { ...n, x: p.x - w / 2, y: p.y - H / 2, w, h: H, rank: rankOf(n.id) }
+  })
+
+  const edges = diagram.edges.map((e, i) => {
+    const a = g.node(e.from)
+    const b = g.node(e.to)
+    const placed = g.edge(e.from, e.to, `e${i}`)
+    const dir = b.x >= a.x ? 1 : -1 // links back to an earlier column leave from the left side
+    const middle: Point[] = (placed.points ?? []).slice(1, -1)
+    const d = curve([
+      { x: a.x + (dir * w) / 2, y: a.y },
+      ...middle,
+      { x: b.x - dir * (w / 2 + GAP), y: b.y },
+    ])
+    return {
+      ...e,
+      d,
+      rank: Math.min(rankOf(e.from), rankOf(e.to)),
+      span: Math.max(40, Math.hypot(Math.abs(b.x - a.x) - w, b.y - a.y)), // rough length of the arrow
+      labelAt: e.label && placed.x !== undefined && placed.y !== undefined ? { x: placed.x, y: placed.y } : null,
+    }
+  })
+
+  const size = g.graph()
+  return { width: Math.ceil(size.width ?? 0), height: Math.ceil(size.height ?? 0), nodes, edges }
+}
