@@ -1,4 +1,4 @@
-import type { Diagram } from '../shared/diagram.ts'
+import type { Diagram } from '../../../shared/diagram.ts'
 
 export const EXAMPLE: Diagram = {
   title: 'E-commerce backend',

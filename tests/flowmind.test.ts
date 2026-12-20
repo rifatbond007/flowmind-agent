@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { findProblems, tidy, type Diagram } from '../shared/diagram.ts'
 import { createApp } from '../server/app.ts'
 import { readConfig } from '../server/provider.ts'
-import { EXAMPLE } from '../src/example.ts'
-import { layout } from '../src/layout.ts'
+import { EXAMPLE } from '../src/features/diagram/example.ts'
+import { layout } from '../src/features/diagram/layout.ts'
 
 const config = readConfig({ AI_API_KEY: 'xai-test' })!
 const ok = (content: unknown) => Response.json({ choices: [{ message: { content: JSON.stringify(content) } }] })

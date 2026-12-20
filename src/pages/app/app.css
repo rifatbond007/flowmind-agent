@@ -1,0 +1,15 @@
+/* page frame: top bar, chat on the left, diagram on the right */
+.app { height: 100dvh; display: grid; grid-template: 56px minmax(0, 1fr) / 380px minmax(0, 1fr); }
+.topbar { grid-column: 1 / -1; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid var(--line); }
+.topbar-right { margin-left: auto; display: flex; gap: 8px; }
+
+/* canvas */
+.canvas { min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--text-secondary); }
+.empty { border: 1px solid var(--line); background: radial-gradient(circle, var(--line) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+
+@media (max-width: 900px) {
+  .app { height: auto; min-height: 100dvh; grid-template: 56px auto auto / minmax(0, 1fr); }
+  .topbar { padding-left: 16px; padding-right: 16px; }
+  .canvas { padding: 16px; min-height: 60dvh; }
+}
