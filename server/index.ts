@@ -12,6 +12,7 @@ const hostname = process.env.HOST ?? '127.0.0.1'
 const proxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 0)
 
 const app = createApp(config, {
+  origin: process.env.ALLOWED_ORIGIN?.trim().replace(/\/+$/, ''),
   limits: process.env.DAILY_LIMIT ? { perDay: Number(process.env.DAILY_LIMIT) } : {},
   visitor: (c) => visitorId(getConnInfo(c).remote.address ?? 'unknown', c.req.header('x-forwarded-for'), proxyHops),
 })

@@ -107,6 +107,16 @@ describe('protection', () => {
     const big = { ...EXAMPLE, title: 'x'.repeat(500) }
     expect((await post(app, { ...hello, diagram: big })).status).toBe(400)
   })
+  it('lets only the chosen site call the API from a browser', async () => {
+    const ask = (app: ReturnType<typeof createApp>, origin: string) => app.request('/api/chat', {
+      method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' },
+    })
+    const allowed = async (app: ReturnType<typeof createApp>, origin: string) => (await ask(app, origin)).headers.get('access-control-allow-origin')
+    const app = createApp(config, { origin: 'https://flow.example' })
+    expect(await allowed(app, 'https://flow.example')).toBe('https://flow.example')
+    expect(await allowed(app, 'https://evil.example')).toBeNull()
+    expect(await allowed(createApp(config), 'https://flow.example')).toBeNull()
+  })
   it('forbids being framed', async () => {
     const res = await createApp(config).request('/api/none')
     expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
