@@ -3,6 +3,7 @@ import { findProblems, tidy, type Diagram } from '../shared/diagram.ts'
 import { createApp } from '../server/app.ts'
 import { readConfig } from '../server/provider.ts'
 import { EXAMPLE } from '../src/features/diagram/example.ts'
+import { createLimiter, visitorId } from '../server/limits.ts'
 import { layout } from '../src/features/diagram/layout.ts'
 
 const config = readConfig({ AI_API_KEY: 'xai-test' })!
@@ -66,8 +67,49 @@ describe('POST /api/chat', () => {
   it('explains a missing key, a bad request and the rate limit', async () => {
     expect((await post(createApp(null), hello)).status).toBe(503)
     expect((await post(createApp(config), { messages: [] })).status).toBe(400)
-    const app = createApp(config, { limit: 1, fetcher: async () => ok({ reply: 'Hi', diagram: null }) })
+    const app = createApp(config, { limits: { perMinute: 1 }, fetcher: async () => ok({ reply: 'Hi', diagram: null }) })
     expect((await post(app, hello)).status).toBe(200)
     expect((await post(app, hello)).status).toBe(429)
+  })
+})
+
+describe('protection', () => {
+  const fetcher = async () => ok({ reply: 'Hi', diagram: null })
+
+  it('limits each visitor, then everyone, then the day', () => {
+    let t = 0
+    const refuse = createLimiter({ visitorPerMinute: 1, perMinute: 2, perDay: 3 }, () => t)
+    expect(refuse('a')).toBeNull()
+    expect(refuse('a')).toContain('very quickly')
+    expect(refuse('b')).toBeNull()
+    expect(refuse('c')).toContain('busy')
+    t = 61_000
+    expect(refuse('a')).toBeNull()
+    expect(refuse('b')).toContain('today')
+    t = 25 * 3_600_000
+    expect(refuse('b')).toBeNull()
+  })
+  it('does not believe forged forwarding headers', () => {
+    expect(visitorId('9.9.9.9', '1.1.1.1', 0)).toBe('9.9.9.9')
+    expect(visitorId('10.0.0.1', 'forged, 2.2.2.2', 1)).toBe('2.2.2.2')
+    expect(visitorId('2001:db8:1:2:3:4:5:6', undefined, 0)).toBe(visitorId('2001:db8:1:2::9', undefined, 0))
+  })
+  it('refuses plain-text posts from other sites and oversized text', async () => {
+    const app = createApp(config, { fetcher })
+    expect((await app.request('/api/chat', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(hello) })).status).toBe(415)
+    const big = { ...EXAMPLE, title: 'x'.repeat(500) }
+    expect((await post(app, { ...hello, diagram: big })).status).toBe(400)
+  })
+  it('forbids being framed', async () => {
+    const res = await createApp(config).request('/api/none')
+    expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
+  })
+  it('stops calling the AI when the visitor leaves', async () => {
+    const leave = new AbortController()
+    const calls = vi.fn(async () => { leave.abort(); return ok({ reply: 'a', diagram: broken }) })
+    await createApp(config, { fetcher: calls }).request('/api/chat', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(hello), signal: leave.signal,
+    })
+    expect(calls).toHaveBeenCalledTimes(1)
   })
 })

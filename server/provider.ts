@@ -34,12 +34,15 @@ export function readConfig(env: Record<string, string | undefined>): AiConfig | 
   return { name: p.name, url: p.url, key, model: env.AI_MODEL?.trim() || p.model }
 }
 
+/** `signal` stops the call when the visitor leaves, so it costs nothing more. */
+export interface CallOptions { fetcher?: typeof fetch; signal?: AbortSignal }
+
 /** Returns the raw JSON text, or null when the provider could not produce text that fits the schema. */
 export async function complete(
   config: AiConfig,
   messages: AiMessage[],
   schema: object,
-  fetcher: typeof fetch = fetch,
+  { fetcher = fetch, signal }: CallOptions = {},
 ): Promise<string | null> {
   let res: Response
   let body: string
@@ -52,25 +55,27 @@ export async function complete(
         messages,
         response_format: { type: 'json_schema', json_schema: { name: 'diagram_answer', strict: true, schema } },
       }),
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.any([AbortSignal.timeout(90_000), ...(signal ? [signal] : [])]),
     })
     body = await res.text()
   } catch (err) {
+    if (signal?.aborted) throw err
     if (err instanceof Error && err.name === 'TimeoutError') {
       throw new AiError(`${config.name} took too long to answer. Please try again.`, 504)
     }
     console.error(`${config.name} request failed:`, err)
-    throw new AiError(`Could not reach ${config.name}. Check the server's internet connection.`)
+    throw new AiError(`Could not reach ${config.name}. Please try again.`)
   }
 
   if (!res.ok) {
     if (body.includes('json_validate_failed')) return null
     console.error(`${config.name} returned ${res.status}:`, body.slice(0, 500))
     if (res.status === 401 || /api key/i.test(body)) {
-      throw new AiError(`${config.name} rejected the API key. Check AI_API_KEY in .env.`)
+      console.error('Check AI_API_KEY in .env.')
+      throw new AiError('FlowMind cannot reach its AI right now. Please try again later.')
     }
     if (res.status === 429) throw new AiError(`${config.name} is rate limiting us. Wait a moment and try again.`, 429)
-    throw new AiError(`${config.name} returned an error (${res.status}). The server log has the details.`)
+    throw new AiError(`${config.name} returned an error (${res.status}). Please try again.`)
   }
   try {
     const content: unknown = JSON.parse(body)?.choices?.[0]?.message?.content

@@ -1,7 +1,8 @@
 // Turns a chat into a diagram: ask the AI, check what comes back, let it correct itself once.
 import { z } from 'zod'
-import { answerSchema, findProblems, tidy, MAX_NODES, type Answer, type ChatRequest } from '../shared/diagram.ts'
-import { AiError, complete, type AiConfig, type AiMessage } from './provider.ts'
+import { findProblems, tidy, MAX_NODES, type Answer, type ChatRequest } from '../shared/diagram.ts'
+import { answerSchema } from '../shared/schema.ts'
+import { AiError, complete, type AiConfig, type AiMessage, type CallOptions } from './provider.ts'
 
 const SYSTEM = `You are FlowMind, a software architect who answers with system architecture diagrams.
 
@@ -50,7 +51,7 @@ function check(raw: string | null): { answer: Answer } | { problems: string[] } 
 export async function runAgent(
   config: AiConfig,
   { messages, diagram }: ChatRequest,
-  fetcher: typeof fetch = fetch,
+  { fetcher = fetch, signal }: CallOptions = {},
 ): Promise<Answer> {
   const prompt: AiMessage[] = [
     { role: 'system', content: SYSTEM },
@@ -60,10 +61,11 @@ export async function runAgent(
   ]
 
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const raw = await complete(config, prompt, answerJsonSchema, fetcher)
+    signal?.throwIfAborted()
+    const raw = await complete(config, prompt, answerJsonSchema, { fetcher, signal })
     const result = check(raw)
     if ('answer' in result) return result.answer
-    console.warn(`Attempt ${attempt} was rejected:`, result.problems.slice(0, 10))
+    console.warn(`Attempt ${attempt} was rejected: ${result.problems.length} problem(s)`) // no details: they quote the visitor's system
     if (raw) prompt.push({ role: 'assistant', content: raw })
     prompt.push({
       role: 'user',

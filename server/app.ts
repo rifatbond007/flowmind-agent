@@ -1,32 +1,51 @@
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import { chatRequestSchema } from '../shared/diagram.ts'
+import { compress } from 'hono/compress'
+import { secureHeaders } from 'hono/secure-headers'
+import { chatRequestSchema } from '../shared/schema.ts'
 import { runAgent } from './agent.ts'
+import { createLimiter, DEFAULT_LIMITS, type Limits } from './limits.ts'
 import { AiError, type AiConfig } from './provider.ts'
 
-const WINDOW_MS = 60_000
+interface Options { limits?: Partial<Limits>; visitor?: (c: Context) => string; fetcher?: typeof fetch }
 
-/** `limit` caps AI calls per minute for the whole server, so a public page cannot drain the API credit. */
-export function createApp(config: AiConfig | null, { limit = 20, fetcher = fetch as typeof fetch } = {}) {
+export function createApp(config: AiConfig | null, { limits, visitor = () => 'local', fetcher = fetch }: Options = {}) {
   const app = new Hono()
-  let calls: number[] = []
+  const refuse = createLimiter({ ...DEFAULT_LIMITS, ...limits })
 
-  app.post('/api/chat', bodyLimit({ maxSize: 256 * 1024 }), async (c) => {
+  app.use(compress())
+  app.use(secureHeaders({
+    referrerPolicy: 'strict-origin-when-cross-origin',
+    xFrameOptions: 'DENY',
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'blob:'],
+      fontSrc: ["'self'", 'data:'],
+      objectSrc: ["'none'"],
+      baseUri: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+  }))
+
+  app.post('/api/chat', bodyLimit({ maxSize: 64 * 1024 }), async (c) => {
+    // Browsers let other sites post plain text here without asking, but not JSON.
+    if (!/^application\/json\b/i.test(c.req.header('content-type') ?? '')) return c.json({ error: 'Send JSON' }, 415)
     const body = chatRequestSchema.safeParse(await c.req.json().catch(() => null))
     if (!body.success) return c.json({ error: body.error.issues[0]?.message ?? 'Bad request' }, 400)
-    if (!config) return c.json({ error: 'No API key yet. Add AI_API_KEY to the .env file and restart the server.' }, 503)
+    if (!config) return c.json({ error: 'FlowMind has no AI key yet. If this is your site, add AI_API_KEY to .env and restart.' }, 503)
 
-    const now = Date.now()
-    calls = calls.filter((t) => now - t < WINDOW_MS)
-    if (calls.length >= limit) return c.json({ error: 'Too many requests right now. Try again in a minute.' }, 429)
-    calls.push(now)
+    const refused = refuse(visitor(c))
+    if (refused) return c.json({ error: refused }, 429)
 
+    const { signal } = c.req.raw
     try {
-      return c.json(await runAgent(config, body.data, fetcher))
+      return c.json(await runAgent(config, body.data, { fetcher, signal }))
     } catch (err) {
+      if (signal.aborted) return c.body(null, 408) // the visitor left; nobody reads this
       if (err instanceof AiError) return c.json({ error: err.message }, err.status)
       console.error(err)
-      return c.json({ error: 'Something went wrong on the server.' }, 500)
+      return c.json({ error: 'Something went wrong on the server. Try again.' }, 500)
     }
   })
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))
