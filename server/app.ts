@@ -1,15 +1,17 @@
 import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { compress } from 'hono/compress'
+import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
 import { chatRequestSchema } from '../shared/schema.ts'
 import { runAgent } from './agent.ts'
 import { createLimiter, DEFAULT_LIMITS, type Limits } from './limits.ts'
 import { AiError, type AiConfig } from './provider.ts'
 
-interface Options { limits?: Partial<Limits>; visitor?: (c: Context) => string; fetcher?: typeof fetch }
+/** `origin` is the one other site whose pages may call the API, for when they are hosted apart from it. */
+interface Options { origin?: string; limits?: Partial<Limits>; visitor?: (c: Context) => string; fetcher?: typeof fetch }
 
-export function createApp(config: AiConfig | null, { limits, visitor = () => 'local', fetcher = fetch }: Options = {}) {
+export function createApp(config: AiConfig | null, { origin, limits, visitor = () => 'local', fetcher = fetch }: Options = {}) {
   const app = new Hono()
   const refuse = createLimiter({ ...DEFAULT_LIMITS, ...limits })
 
@@ -27,6 +29,8 @@ export function createApp(config: AiConfig | null, { limits, visitor = () => 'lo
       frameAncestors: ["'none'"],
     },
   }))
+
+  if (origin) app.use('/api/*', cors({ origin, allowMethods: ['POST'], allowHeaders: ['content-type'], maxAge: 600 }))
 
   app.post('/api/chat', bodyLimit({ maxSize: 64 * 1024 }), async (c) => {
     // Browsers let other sites post plain text here without asking, but not JSON.
