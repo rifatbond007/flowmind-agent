@@ -10,15 +10,26 @@ Describe a system in plain words and get its architecture diagram. Keep chatting
 
 Restart after changing `.env`. `npm test` runs the tests. For production: `npm run build`, then `npm start` (port 8787).
 
+## Run it with Docker
+
+Needs Docker, `make` and a `.env` file. `make up` tests, builds and starts the site on http://localhost:8080.
+`make` lists the other commands. Use `make up PORT=3000` for another port, or `BIND=0.0.0.0` to open it to the network.
+
 ## How it works
 
-- `shared/diagram.ts`: the diagram format and the checks on it
+- `shared/`: the diagram format, its checks, and the server-side schemas
 - `server/agent.ts`: the prompt; asks the AI, checks the answer, lets it correct itself once
 - `server/provider.ts`: the Grok / Groq client
-- `server/app.ts`: `POST /api/chat`, limited to 20 requests a minute for the whole server
-- `src/layout.ts`: box positions and arrows (dagre)
-- `src/Flow.tsx`: the animated SVG diagram
-- `src/export.ts`: SVG / PNG export
+- `server/app.ts`: `POST /api/chat` and the security headers
+- `server/limits.ts`: limits per visitor, per minute and per day
+- `src/pages/landing/`: the landing page at `/`, one folder per section in `sections/`, shared pieces and the motion switch in `ui/`
+- `src/pages/app/`: the app at `/app/`
+- `src/features/chat/`: the conversation and the request to the server
+- `src/features/diagram/`: layout (dagre), the animated SVG, and SVG / PNG export
+- `src/ui/`: colours, fonts and pieces every page shares
+
+Pages use features; features never import from pages.
 
 The API key stays on the server, so this needs a host that runs Node. Static hosting such as GitHub Pages is not enough.
-There is no login yet: add one, or a spending limit on the key, before making it public.
+There is no login. The server allows 8 requests a minute per visitor, 20 for everyone, and 500 a day (`DAILY_LIMIT`).
+Before making it public, set a spending limit on the key, and set `TRUST_PROXY_HOPS` if a proxy or hosting platform sits in front.
