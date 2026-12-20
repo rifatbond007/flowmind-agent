@@ -10,6 +10,8 @@ Copy `.env.example` to `.env` and set `AI_API_KEY` (Grok `xai-...` or Groq `gsk_
 
 **With Docker** (needs `make`): `make up`, then open http://localhost:8080
 
+**Without the code:** `docker run --env-file .env -p 127.0.0.1:8080:8787 ghcr.io/rifatbond007/flowmind-agent`
+
 **With Node:** `npm install`, `npm run dev`, then open http://localhost:5173
 
 | Command | What it does |

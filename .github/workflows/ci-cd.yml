@@ -1,0 +1,112 @@
+# Pull requests: test the code and the Docker image.
+# main: the same, then publish the image to ghcr.io and the site to GitHub Pages.
+name: ci-cd
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Type check and build
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+      - if: github.ref == 'refs/heads/main' && vars.API_URL == ''
+        run: echo "::warning::API_URL is not set, so the chat will not answer. Add it under Settings, Secrets and variables, Actions, Variables."
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint the Dockerfile
+        run: docker run --rm -i hadolint/hadolint:v2.14.0 hadolint --failure-threshold warning - < Dockerfile
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: flowmind-agent:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start it and check the pages and the API
+        run: |
+          docker run -d --name site --read-only --cap-drop ALL --security-opt no-new-privileges -p 8080:8787 flowmind-agent:test
+          trap 'docker logs site' EXIT
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/
+          curl -fsS -o /dev/null http://localhost:8080/app/
+          # No key here on purpose, so a working API answers 503 and no AI credit is used.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -H 'content-type: application/json' \
+            -d '{"messages":[{"role":"user","content":"hi"}],"diagram":null}' http://localhost:8080/api/chat)
+          test "$code" = 503
+
+  publish-image:
+    if: github.ref == 'refs/heads/main'
+    needs: [test, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/rifatbond007/flowmind-agent
+          tags: |
+            type=raw,value=latest
+            type=sha
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
+  deploy-site:
+    if: github.ref == 'refs/heads/main'
+    needs: [test, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
