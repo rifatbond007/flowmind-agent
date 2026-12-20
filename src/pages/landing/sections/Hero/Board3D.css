@@ -1,0 +1,51 @@
+@property --turn { syntax: '<angle>'; inherits: true; initial-value: 40deg; }
+.board { --scale: 1; --tilt: 56deg; position: relative; width: 100%; aspect-ratio: 100 / 72; perspective: 2400px; perspective-origin: 50% 30%; pointer-events: none; user-select: none; }
+.board.paused * { animation-play-state: paused; }
+.world, .solid { transform-style: preserve-3d; }
+.world { position: absolute; left: calc(50% - 200px); top: calc(53% - 200px); width: 400px; height: 400px;
+  transform: scale(var(--scale)) rotateX(var(--tilt)) rotateZ(var(--turn)); animation: sway 11s ease-in-out infinite alternate; }
+/* Turns left to right and back. Outside 0 to 90deg the missing back faces would show. */
+@keyframes sway { from { --turn: 24deg; } to { --turn: 58deg; } }
+.ground { position: absolute; inset: -40px; transform: translateZ(-40px); background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 16%, transparent), transparent); }
+
+.solid { position: absolute; left: 0; top: 0; }
+.face { position: absolute; border: 1px solid var(--stroke); transition: background-color .4s, border-color .4s; }
+.face.top { inset: 0; display: grid; place-items: center; background: var(--fill); transform: translateZ(var(--h)); font: 600 9px var(--mono); letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
+.face.front { left: 0; top: 100%; width: 100%; height: var(--h); background: color-mix(in srgb, var(--ink) 14%, var(--fill)); transform-origin: top; transform: translateZ(var(--h)) rotateX(-90deg); }
+.face.right { left: 100%; top: 0; width: var(--h); height: 100%; background: color-mix(in srgb, var(--ink) 26%, var(--fill)); transform-origin: left; transform: translateZ(var(--h)) rotateY(90deg); }
+
+.canvas { --fill: var(--bg); --ink: var(--text); --stroke: var(--line-strong); }
+.canvas > .top { background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.3px) 0 0 / 16px 16px, var(--bg); }
+.part { transition: transform .9s var(--ease); }
+.part.external > .face { border-style: dashed; }
+.part.new > .face { border-color: var(--text); }
+.part.new > .top { background: var(--brand); color: #171717; }
+
+.tower { --fill: #24262b; --ink: #000; --stroke: #050505; }
+.tower > .top { color: #dbf530; font-size: 7.5px; }
+.tower > .front { background: #1a1b1f; }
+.tower > .right { background: #0c0d0f; }
+.slots { position: absolute; inset: 9px 6px; display: flex; flex-direction: column; justify-content: space-between; }
+.slots i { position: relative; height: 10px; background: #26282d; border: 1px solid #3a3b40; }
+.slots i::after { content: ""; position: absolute; right: 3px; top: 2px; width: 4px; height: 4px; background: #dbf530; opacity: .45; }
+.tower.busy .slots i::after { opacity: 1; animation: led .8s steps(2, jump-none) calc(var(--k) * -.17s) infinite; }
+@keyframes led { to { opacity: .15; } }
+
+.layer { position: absolute; inset: 0; width: 400px; height: 400px; overflow: visible; }
+.column { fill: color-mix(in srgb, var(--brand) 45%, transparent); opacity: 0; transition: opacity .5s; }
+.column.on { opacity: 1; }
+.wire { fill: none; stroke: var(--text-secondary); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: opacity .2s; }
+.wire.on { opacity: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .9s var(--ease) .3s, opacity .2s .3s; }
+#wire-end path { fill: var(--text-secondary); }
+.traffic { position: absolute; left: 0; top: 0; width: 8px; height: 8px; background: var(--brand); border: 1px solid #171717; opacity: 0; offset-rotate: 0deg; animation: dot var(--s) linear var(--wait) infinite; }
+.missing { opacity: 0; transition: opacity .4s; }
+.missing.on { opacity: 1; }
+.missing :is(path, rect) { fill: none; stroke: var(--bad-ink); stroke-width: 1.8; stroke-dasharray: 5 4; }
+.missing rect { fill: var(--bad); }
+.missing text { font: 600 16px var(--mono); fill: var(--bad-ink); }
+
+.chip { transform-style: preserve-3d; position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.chip span { position: absolute; left: 0; bottom: 0; padding: 6px 9px; font: 400 11px var(--mono); white-space: nowrap; color: var(--bg); background: var(--text); opacity: 0; transform: translate(-50%, 8px); transition: opacity .4s var(--ease), transform .5s var(--ease); }
+.chip span.in { opacity: 1; transform: translate(-50%, 0); transition-delay: .5s; }
+.chip b { margin-right: 3px; font-weight: 600; color: var(--brand); }
+:root[data-theme="dark"] .chip b { color: #4a5a00; }

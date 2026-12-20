@@ -1,0 +1,61 @@
+/* title and export buttons */
+.canvas-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.canvas-head h2 { font-size: 1.35rem; font-weight: 500; letter-spacing: -.02em; }
+.actions { display: flex; gap: 6px; }
+.tag { margin-left: 10px; padding: 2px 8px; vertical-align: .2em; font-size: 0.71875rem; font-weight: 500; letter-spacing: 0; background: var(--shade); color: var(--text-secondary); }
+
+/* diagram */
+.flow { border: 1px solid var(--line); background: radial-gradient(circle, var(--line) 1px, transparent 1.2px) 0 0 / 18px 18px; }
+.flow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.flow-scroll { flex: 1; min-height: 0; overflow: auto; padding: 22px 18px; display: flex; }
+.flow svg { display: block; flex: none; margin: auto; }
+.flow-cap { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 16px; font-size: 0.8125rem; color: var(--text-secondary); background: var(--bg); border-top: 1px solid var(--line); }
+.legend { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.zoom { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.zoom-level { min-width: 4ch; text-align: center; font-family: var(--mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.pill { padding: 1px 8px; font-size: 0.71875rem; font-weight: 500; }
+
+.client, .external { --fill: var(--client); --ink: var(--client-ink); --stroke: var(--client-line); }
+.gateway { --fill: var(--gateway); --ink: var(--gateway-ink); --stroke: var(--gateway-line); }
+.service { --fill: var(--service); --ink: var(--service-ink); --stroke: var(--service-line); }
+.database { --fill: var(--database); --ink: var(--database-ink); --stroke: var(--database-line); }
+.queue { --fill: var(--queue); --ink: var(--queue-ink); --stroke: var(--queue-line); }
+.external { --fill: var(--bg); --stroke: var(--text-tertiary); }
+.pill { background: var(--fill); color: var(--ink); }
+.pill.external { outline: 1px dashed var(--stroke); outline-offset: -1px; }
+.node rect { fill: var(--fill); stroke: var(--stroke); stroke-width: 1; }
+.node.external rect { stroke-dasharray: 5 4; }
+.n-label { font: 500 12px var(--mono); fill: var(--ink); }
+.n-sub { font: 400 11px var(--sans); fill: var(--text-secondary); }
+.edge { stroke: var(--edge); stroke-width: 1.3; }
+.edge.async { stroke-dasharray: 5 4; }
+.arrowhead { fill: var(--edge); }
+.e-bg { fill: var(--bg); }
+.e-label { font: 400 10.5px var(--sans); fill: var(--text-secondary); }
+
+/* motion: new parts draw in column by column, boxes that stay glide, dots travel along direct calls.
+   Everything is fully visible without animation. */
+.node { outline: none; animation: box-in .45s var(--ease) backwards; animation-delay: calc(var(--i) * .12s); transition: opacity .2s; }
+.place { transition: transform .6s var(--ease); }
+.edge-g { animation: fade-in .3s ease backwards; animation-delay: calc(var(--i) * .12s + .2s); transition: opacity .2s; }
+.edge:not(.async) { stroke-dasharray: 100; animation: draw .6s var(--ease) backwards; animation-delay: calc(var(--i) * .12s + .2s); }
+.packet { stroke: var(--brand); stroke-width: 5; stroke-dasharray: var(--dot) 200; stroke-dashoffset: var(--dot); filter: drop-shadow(0 0 1px var(--text-tertiary)); animation: packet 2s linear; animation-delay: calc(var(--i) * .12s + .7s + var(--k) * .1s); }
+/* Dots run once when drawn (moving forever would need a pause button), then again while a box is pointed at. */
+.focus .edge-g.hot .packet { animation: packet-again 2s linear infinite; }
+@keyframes box-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 100; } }
+@keyframes packet { from { stroke-dashoffset: var(--dot); } to { stroke-dashoffset: -100; } }
+@keyframes packet-again { from { stroke-dashoffset: var(--dot); } to { stroke-dashoffset: -100; } }
+
+.focus .node:not(.hot), .focus .edge-g:not(.hot) { opacity: .22; }
+.node.hot rect { stroke: var(--text); stroke-width: 1.6; }
+.edge-g.hot .edge { stroke: var(--text); stroke-width: 2; }
+.node:focus-visible rect { stroke: var(--text); stroke-width: 3.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .node, .edge-g, .edge:not(.async) { animation: none; }
+  .place { transition: none; }
+  .packet { display: none; }
+}
+@media (max-width: 600px) { .flow-scroll { padding: 18px 8px; } }

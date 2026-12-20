@@ -1,6 +1,6 @@
 // Works out where every box and arrow goes, so the AI never has to think about coordinates.
 import dagre from '@dagrejs/dagre'
-import type { Diagram, DiagramEdge, DiagramNode } from '../shared/diagram.ts'
+import type { Diagram, DiagramEdge, DiagramNode } from '../../../shared/diagram.ts'
 
 const H = 52
 const PAD = 8
@@ -11,7 +11,7 @@ export interface PlacedNode extends DiagramNode { x: number; y: number; w: numbe
 export interface PlacedEdge extends DiagramEdge { d: string; rank: number; span: number; labelAt: Point | null }
 export interface Placed { width: number; height: number; nodes: PlacedNode[]; edges: PlacedEdge[] }
 
-export const labelWidth = (text: string) => text.length * 5.8 + 10
+export const labelWidth = (text: string) => text.length * 5.2 + 8
 
 /** A smooth left-to-right curve through the points. */
 function curve(points: Point[]): string {

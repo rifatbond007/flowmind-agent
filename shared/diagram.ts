@@ -1,48 +1,13 @@
 // The diagram format shared by the server (which asks the AI for it) and the page (which draws it).
-import { z } from 'zod'
+import type { z } from 'zod'
+import type { answerSchema, chatRequestSchema, diagramSchema, edgeSchema, nodeSchema } from './schema.ts'
 
 export const KINDS = ['client', 'gateway', 'service', 'database', 'queue', 'external'] as const
 export type Kind = (typeof KINDS)[number]
 
 export const MAX_NODES = 30
 export const MAX_EDGES = 60
-
-const nodeSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  sub: z.string(),
-  kind: z.enum(KINDS),
-})
-
-const edgeSchema = z.object({
-  from: z.string(),
-  to: z.string(),
-  label: z.string(),
-  async: z.boolean(),
-})
-
-export const diagramSchema = z.object({
-  title: z.string(),
-  nodes: z.array(nodeSchema),
-  edges: z.array(edgeSchema),
-})
-
-/** What the AI must return. `diagram` is null when the message needs no diagram change. */
-export const answerSchema = z.object({
-  reply: z.string(),
-  diagram: diagramSchema.nullable(),
-})
-
-export const chatRequestSchema = z.object({
-  messages: z
-    .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(4000) }))
-    .min(1)
-    .max(40)
-    .refine((m) => m.at(-1)?.role === 'user', 'The last message must be from the user'),
-  diagram: diagramSchema
-    .extend({ nodes: z.array(nodeSchema).max(MAX_NODES), edges: z.array(edgeSchema).max(MAX_EDGES) })
-    .nullable(),
-})
+export const MAX_TEXT = 100
 
 export type DiagramNode = z.infer<typeof nodeSchema>
 export type DiagramEdge = z.infer<typeof edgeSchema>
@@ -65,6 +30,7 @@ export function findProblems(d: Diagram): string[] {
   if (d.edges.length > MAX_EDGES) problems.push(`Too many edges (${d.edges.length}); the limit is ${MAX_EDGES}.`)
   for (const n of d.nodes) {
     if (!n.id.trim()) problems.push(`Node "${n.label}" has an empty id.`)
+    if (n.id.length > MAX_TEXT) problems.push(`The id of "${n.label}" is too long.`)
     if (!n.label.trim()) problems.push(`Node "${n.id}" has an empty label.`)
     if (ids.has(n.id)) problems.push(`Node id "${n.id}" is used twice.`)
     ids.add(n.id)

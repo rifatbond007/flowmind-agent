@@ -1,0 +1,9 @@
+.closing { padding-top: 40px; border: solid var(--line); border-width: 1px 0; }
+.closing-panel { display: flex; flex-direction: column; align-items: center; gap: 30px; margin: 0 44px; padding: 120px 24px 96px; text-align: center; color: #121212;
+  background: radial-gradient(40% 70% at 10% 90%, #78be3c, transparent 70%), radial-gradient(40% 80% at 95% 20%, #78be3c, transparent 70%), linear-gradient(120deg, #c8e84a, #e9f456 40%, #e9f456 60%, #c8e84a); }
+.closing h2 { font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.12; }
+.closing .button { color: #fff; background: #121212; }
+.closing .button:hover { background: #333; }
+.closing .closing-panel :focus-visible { outline-color: #121212; }
+.closing ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; margin-top: 16px; }
+@media (max-width: 900px) { .closing { padding-top: 24px; } .closing-panel { margin: 0 12px; padding: 72px 20px 56px; } .closing ul { flex-direction: column; gap: 16px; } }

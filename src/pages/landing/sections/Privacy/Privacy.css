@@ -1,0 +1,53 @@
+.night { --px: 40px; position: relative; margin: 200px 0 80px; padding: 136px 0 128px; color: var(--night-text); background: var(--night); }
+.pixels { position: absolute; width: calc(8 * var(--px)); pointer-events: none; }
+.pixels i { position: absolute; width: calc(var(--px) + .5px); height: calc(var(--px) + .5px); background: var(--night); }
+.pixels .light { background: var(--line); }
+.pixels.top { left: 0; top: calc(-2 * var(--px)); }
+.pixels.bottom { right: 0; top: calc(100% - var(--px)); transform: scaleX(-1); }
+.night-head { display: flex; align-items: center; justify-content: space-between; gap: 24px 32px; }
+.night-head h2 span, .night-points p { color: var(--night-dim); }
+.night .button:focus-visible, .night .motion:focus-visible { outline-color: #fff; }
+.night-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px; }
+.night-points h3 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 1.1875rem; }
+.night-points .icon { width: 16px; height: 16px; }
+.night-points p { max-width: 380px; font-size: 0.9375rem; text-wrap: pretty; }
+
+.route { container-type: inline-size; margin: 104px 0 96px; }
+.route-stage { --u: calc(100cqw / 1200); --lit: #f5f841; position: relative; aspect-ratio: 1200 / 330; }
+.route-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.route-stage > svg > path { fill: none; stroke: var(--night-line); }
+.route .dashed { stroke: color-mix(in srgb, var(--lit) 55%, transparent) !important; stroke-dasharray: 3 4; }
+.route .back { stroke: var(--lit) !important; stroke-width: 1.5; stroke-dasharray: 1; animation: line-in 1.1s var(--ease); }
+.route .tip.on { stroke: var(--lit) !important; }
+.route .dot { fill: var(--lit); }
+.tick rect { fill: var(--lit); }
+.tick path { fill: none; stroke: #121212; stroke-width: 1.8; }
+.tick text { font: 400 12px var(--mono); fill: var(--night-dim); }
+.route-card { position: absolute; z-index: 1; left: 0; top: 0; width: calc(var(--u) * 380); height: calc(var(--u) * 246); font-size: calc(var(--u) * 15); line-height: 1.45; background: var(--night); border: 1px solid var(--night-line); overflow: hidden; }
+.route-title { display: flex; align-items: center; justify-content: space-between; height: calc(var(--u) * 46); padding: 0 calc(var(--u) * 8) 0 calc(var(--u) * 16); font-weight: 600; border-bottom: 1px solid var(--night-line); }
+.route-title .motion { width: 28px; height: 28px; border: 0; }
+.route-message { display: flex; gap: calc(var(--u) * 12); padding: calc(var(--u) * 16) calc(var(--u) * 16) 0; color: #d4d4d4; animation: rise .45s var(--ease); }
+.route-message b { display: block; font-weight: 600; color: #fff; }
+.who { flex: none; display: grid; place-items: center; width: calc(var(--u) * 36); height: calc(var(--u) * 36); color: #fff; background: #3a3a3a; }
+.who .icon, .who .logo { width: 60%; height: 60%; }
+.who.flowmind { color: #121212; background: var(--lit); }
+.route .thinking { color: var(--night-dim); }
+.route-pill { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 9); height: calc(var(--u) * 34); transform: translateY(-50%); font: 400 calc(var(--u) * 14) var(--mono); white-space: nowrap; color: #121212; background: #f2f2f2; transition: background-color .35s, color .35s; }
+.route-pill .icon { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
+.route-pill.key { background: var(--lit); }
+.route-pill.pulse { animation: key-pulse 1s ease-in-out infinite; }
+@keyframes key-pulse { 50% { box-shadow: 0 0 0 calc(var(--u) * 5) color-mix(in srgb, var(--lit) 25%, transparent); } }
+.route-pill.ai { color: #b4b4b4; background: #333; }
+.route-pill.ai.on { color: #121212; background: #f2f2f2; }
+@media (max-width: 900px) {
+  .night { --px: 24px; margin: 130px 0 48px; padding: 80px 0 72px; }
+  .night-head { flex-direction: column; align-items: flex-start; }
+  .night-points { grid-template-columns: 1fr; }
+  .route { margin: 40px 0 48px; }
+  /* The card on its own, then the stops as a short list. */
+  .route-stage { --u: 1px; display: flex; flex-wrap: wrap; gap: 8px; aspect-ratio: auto; }
+  .route-stage > svg { display: none; }
+  .route-card { position: static; width: 100%; height: 250px; margin-bottom: 8px; }
+  .route-title .motion { width: 44px; height: 44px; }
+  .route-pill { position: static; width: auto !important; padding: 0 12px; transform: none; }
+}
