@@ -16,6 +16,18 @@ const app = createApp(config, {
   limits: process.env.DAILY_LIMIT ? { perDay: Number(process.env.DAILY_LIMIT) } : {},
   visitor: (c) => visitorId(getConnInfo(c).remote.address ?? 'unknown', c.req.header('x-forwarded-for'), proxyHops),
 })
+// TEMPORARY: shows how many proxies the host puts in front, to choose TRUST_PROXY_HOPS. Remove once it is set.
+// Runs only for page requests that carry this header, and never logs an address.
+app.use('/*', async (c, next) => {
+  if (c.req.header('x-proxy-check')) {
+    const chain = c.req.header('x-forwarded-for')?.split(',').map((s) => s.trim()) ?? []
+    const client = c.req.header('cf-connecting-ip')
+    const kinds = chain.map((ip) => ip === '203.0.113.7' ? 'forged' : ip === client ? 'client' : /^(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(ip) ? 'private' : 'public')
+    console.log(`Proxy check: [${kinds.join(', ')}], client header ${client ? 'present' : 'missing'}`)
+  }
+  await next()
+})
+
 // The built pages, for `npm start`. Files in /assets have a hash in their name, so they never change.
 app.use('/*', serveStatic({
   root: './dist',
