@@ -1,0 +1,53 @@
+.window { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); border: solid var(--line-strong); border-width: 1px 0 0 1px; }
+.flip .window { border-width: 1px 1px 0 0; }
+.window-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.window-head p:first-child { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; }
+.window-head p + p { font-size: 0.8125rem; color: var(--text-tertiary); }
+.window b { font: 500 0.6875rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-tertiary); }
+.window-flow { flex: 1; min-height: 330px; display: flex; }
+.window-flow .flow { border: 0; min-width: 0; }
+.rise { animation: rise .45s var(--ease); }
+
+.talk { display: grid; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.talk p { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: baseline; min-height: 1.55em; }
+.typed > span { opacity: 0; }
+.typed.on > span { opacity: 1; animation: fade-in .2s calc(var(--i) * 190ms) backwards; }
+.thinking { color: var(--text-secondary); animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .4; } }
+
+.turns { display: flex; border-bottom: 1px solid var(--line); }
+.turns li { flex: 1; padding: 12px 16px; font-size: 0.875rem; line-height: 1.35; color: var(--text-tertiary); border-top: 3px solid transparent; transition: background-color .4s, border-color .4s, color .4s; }
+.turns li + li { border-left: 1px solid var(--line); }
+.turns .done { color: var(--text-secondary); }
+.turns .now { color: var(--text); background: color-mix(in srgb, var(--brand) 22%, var(--bg)); border-top-color: var(--text); }
+.saves { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.saves span { padding: 4px 10px; font: 400 0.75rem var(--mono); border: 1px solid var(--line-strong); transition: background-color .3s, color .3s; }
+.saves .on { color: var(--bg); background: var(--text); }
+
+.arrow-row { display: grid; grid-template-columns: 1.1fr 1.2fr 108px; align-items: center; gap: 12px; height: 48px; padding: 0 20px; white-space: nowrap; border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s, background-color .4s; }
+.arrow-row:is(.on, .head) { opacity: 1; transform: none; }
+.arrow-row.head { color: var(--text-tertiary); font-size: 0.9375rem; }
+.arrow-row.bad.on { background: var(--bad); }
+.arrow-row.fixed { background: color-mix(in srgb, var(--brand) 22%, var(--bg)); }
+.result { justify-self: start; padding: 2px 8px; font: 500 0.71875rem var(--mono); color: var(--service-ink); background: var(--service); }
+.result.bad { color: var(--bad-ink); background: var(--bg); }
+.sent { min-height: 92px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.sent > * { opacity: 0; transition: opacity .4s; }
+.sent.on > * { opacity: 1; }
+.sent p { margin-top: 4px; }
+.arranged { padding: 18px 20px 24px; }
+.arranged div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.arranged span { padding: 12px 4px; font: 500 0.75rem var(--mono); text-align: center; color: var(--ink); background: var(--fill); border: 1px solid var(--stroke); opacity: 0; transform: translateY(10px); transition: opacity .4s calc(var(--i) * 130ms), transform .5s var(--ease) calc(var(--i) * 130ms); }
+.arranged.on span { opacity: 1; transform: none; }
+@media (max-width: 600px) {
+  .window-head, .talk, .sent, .arranged, .saves { padding-inline: 14px; }
+  .talk p { grid-template-columns: minmax(0, 1fr); min-height: 4.4em; align-content: start; }
+  .turns { flex-direction: column; }
+  .turns li { padding: 8px 14px; border-top-width: 0; border-left: 3px solid transparent; }
+  .turns li + li { border-left: 3px solid transparent; }
+  .turns li.now { border-left-color: var(--text); }
+  .arrow-row { grid-template-columns: 1fr 1.15fr 88px; gap: 8px; padding: 0 12px; font-size: 0.8125rem; }
+  .result { padding: 2px 5px; font-size: 0.6875rem; }
+  .sent { min-height: 118px; }
+  .arranged span { font-size: 0.6875rem; }
+}

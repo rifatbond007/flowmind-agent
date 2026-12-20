@@ -1,0 +1,24 @@
+.stack { margin: 0 44px; padding: 104px; background: radial-gradient(70% 60% at 30% 20%, var(--grey-a), transparent 70%), linear-gradient(120deg, var(--grey-a), var(--grey-b) 50%, var(--grey-c)); }
+.stack-box { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--bg); }
+.stack-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; border-right: 1px solid var(--line); }
+.stack-board > * { aspect-ratio: 1; min-width: 0; }
+.tool { display: flex; flex-direction: column; justify-content: space-between; padding: 9px; color: #fff; transition: transform .2s var(--ease); }
+.tool:hover { transform: translateY(-3px); }
+.tool b { font: 500 1.3rem var(--mono); letter-spacing: -.02em; }
+.tool span { font-size: 0.6875rem; line-height: 1.2; overflow-wrap: anywhere; }
+.stack-board .dots { border: 1px dashed var(--line-strong); background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.5px) center / 9px 9px; }
+.stack-board .silver { background: linear-gradient(135deg, var(--grey-a), var(--grey-b) 60%, var(--grey-a)); }
+.stack-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 18px; padding: 56px; }
+.stack-copy .eyebrow { margin: 0; }
+.stack-copy > p:not(.eyebrow) { color: var(--text-secondary); text-wrap: pretty; }
+.stack .tlink { color: var(--ink-lime); }
+@media (max-width: 1240px) { .stack { padding: 64px 48px; } }
+@media (max-width: 1100px) { .stack-box { grid-template-columns: 1fr; } .stack-board { border: 0; border-bottom: 1px solid var(--line); } }
+@media (max-width: 900px) { .stack { margin: 0 12px; padding: 32px 16px; } .stack-copy { padding: 32px 24px; } }
+@media (max-width: 600px) {
+  .stack { padding: 12px; }
+  .stack-board { gap: 6px; }
+  .tool { justify-content: center; align-items: center; }
+  .tool b { font-size: 1rem; }
+  .tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

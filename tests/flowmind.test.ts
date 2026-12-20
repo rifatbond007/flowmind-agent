@@ -3,6 +3,7 @@ import { findProblems, tidy, type Diagram } from '../shared/diagram.ts'
 import { createApp } from '../server/app.ts'
 import { readConfig } from '../server/provider.ts'
 import { EXAMPLE } from '../src/features/diagram/example.ts'
+import { CONVERSATION } from '../src/pages/landing/sections/Product/conversation.ts'
 import { createLimiter, visitorId } from '../server/limits.ts'
 import { layout } from '../src/features/diagram/layout.ts'
 
@@ -19,6 +20,12 @@ describe('diagram checks', () => {
     expect(findProblems(broken).join()).toContain('ghost')
     expect(findProblems({ ...EXAMPLE, nodes: [...EXAMPLE.nodes, EXAMPLE.nodes[0]!] }).join()).toContain('used twice')
     expect(findProblems({ ...EXAMPLE, edges: EXAMPLE.edges.slice(1) }).join()).toContain('"web" is not connected')
+  })
+  it('keeps the landing page conversation valid', () => {
+    for (const turn of CONVERSATION) {
+      expect(findProblems(turn.diagram)).toEqual([])
+      if (turn.newest) expect(turn.diagram.nodes.map((n) => n.id)).toContain(turn.newest)
+    }
   })
   it('drops self-links and repeats', () => {
     const e = EXAMPLE.edges[0]!

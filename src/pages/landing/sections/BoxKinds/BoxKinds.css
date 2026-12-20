@@ -1,0 +1,8 @@
+.kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; padding: 1px; background: var(--line); }
+.kinds > div { padding: 32px 36px; background: var(--bg); }
+.kinds dt { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 1.125rem; }
+.kinds dt i { width: 22px; height: 14px; background: var(--fill); border: 1px solid var(--ink); }
+.kinds dt i.external { border-style: dashed; }
+.kinds dd { color: var(--text-secondary); text-wrap: pretty; }
+@media (max-width: 900px) { .kinds { grid-template-columns: repeat(2, 1fr); } .kinds > div { padding: 24px; } }
+@media (max-width: 560px) { .kinds { grid-template-columns: 1fr; } }
