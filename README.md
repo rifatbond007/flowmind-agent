@@ -2,34 +2,44 @@
 
 Describe a system in plain words and get its architecture diagram. Keep chatting to change it.
 
-## Run it
+## Setup
 
-1. `npm install`
-2. Copy `.env.example` to `.env` and set `AI_API_KEY` (Grok `xai-...` or Groq `gsk_...`).
-3. `npm run dev`, then open http://localhost:5173
+Copy `.env.example` to `.env` and set `AI_API_KEY` (Grok `xai-...` or Groq `gsk_...`). Restart after changing it.
 
-Restart after changing `.env`. `npm test` runs the tests. For production: `npm run build`, then `npm start` (port 8787).
+## Run
 
-## Run it with Docker
+**With Docker** (needs `make`): `make up`, then open http://localhost:8080
 
-Needs Docker, `make` and a `.env` file. `make up` tests, builds and starts the site on http://localhost:8080.
-`make` lists the other commands. Use `make up PORT=3000` for another port, or `BIND=0.0.0.0` to open it to the network.
+**With Node:** `npm install`, `npm run dev`, then open http://localhost:5173
 
-## How it works
+| Command | What it does |
+|---|---|
+| `make` | List all Docker commands |
+| `make up PORT=3000` | Use another port |
+| `make up BIND=0.0.0.0` | Open it to the network |
+| `npm test` | Run the tests |
+| `npm run build`, `npm start` | Run for production (port 8787) |
 
-- `shared/`: the diagram format, its checks, and the server-side schemas
-- `server/agent.ts`: the prompt; asks the AI, checks the answer, lets it correct itself once
-- `server/provider.ts`: the Grok / Groq client
-- `server/app.ts`: `POST /api/chat` and the security headers
-- `server/limits.ts`: limits per visitor, per minute and per day
-- `src/pages/landing/`: the landing page at `/`, one folder per section in `sections/`, shared pieces and the motion switch in `ui/`
-- `src/pages/app/`: the app at `/app/`
-- `src/features/chat/`: the conversation and the request to the server
-- `src/features/diagram/`: layout (dagre), the animated SVG, and SVG / PNG export
-- `src/ui/`: colours, fonts and pieces every page shares
+## Structure
+
+| Path | What is inside |
+|---|---|
+| `src/pages/landing/` | Landing page at `/`, one folder per section |
+| `src/pages/app/` | The app at `/app/` |
+| `src/features/chat/` | Conversation and the request to the server |
+| `src/features/diagram/` | Layout, animated SVG, SVG / PNG export |
+| `src/ui/` | Shared colours, fonts and pieces |
+| `server/app.ts` | `POST /api/chat` and security headers |
+| `server/agent.ts` | The prompt; checks the answer, retries once |
+| `server/provider.ts` | Grok / Groq client |
+| `server/limits.ts` | Request limits |
+| `shared/` | Diagram format, checks and schemas |
 
 Pages use features; features never import from pages.
 
-The API key stays on the server, so this needs a host that runs Node. Static hosting such as GitHub Pages is not enough.
-There is no login. The server allows 8 requests a minute per visitor, 20 for everyone, and 500 a day (`DAILY_LIMIT`).
-Before making it public, set a spending limit on the key, and set `TRUST_PROXY_HOPS` if a proxy or hosting platform sits in front.
+## Before going public
+
+- **Host:** it must run Node, because the API key stays on the server. GitHub Pages is not enough.
+- **Limits:** there is no login. Each visitor gets 8 requests a minute, everyone together 20, and 500 a day (`DAILY_LIMIT`).
+- **Spending:** set a spending limit on the key.
+- **Proxy:** set `TRUST_PROXY_HOPS` if a proxy or hosting platform sits in front.
