@@ -39,7 +39,8 @@ Pages use features; features never import from pages.
 
 ## Before going public
 
-- **Host:** it must run Node, because the API key stays on the server. GitHub Pages is not enough.
+- **Host:** the server must run Node, because it keeps the API key.
+- **GitHub Pages:** it can host only the pages. Set the repository variable `API_URL` to the server's address, and `ALLOWED_ORIGIN` on the server to the site's address.
 - **Limits:** there is no login. Each visitor gets 8 requests a minute, everyone together 20, and 500 a day (`DAILY_LIMIT`).
 - **Spending:** set a spending limit on the key.
 - **Proxy:** set `TRUST_PROXY_HOPS` if a proxy or hosting platform sits in front.
