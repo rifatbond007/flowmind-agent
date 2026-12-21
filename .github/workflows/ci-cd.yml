@@ -1,5 +1,6 @@
 # Pull requests: test the code and the Docker image.
-# main: the same, then publish the image to ghcr.io and the site to GitHub Pages.
+# main: the same, then publish the image to ghcr.io and the site to GitHub Pages, then a GitHub release.
+# The version comes from the commit types since the last release: feat -> minor, feat! -> major, else patch.
 name: ci-cd
 
 on:
@@ -65,9 +66,28 @@ jobs:
             -d '{"messages":[{"role":"user","content":"hi"}],"diagram":null}' http://localhost:8080/api/chat)
           test "$code" = 503
 
-  publish-image:
+  version:
     if: github.ref == 'refs/heads/main'
     needs: [test, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+      number: ${{ steps.next.outputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # every commit and tag, to find what changed since the last release
+      - id: next
+        run: |
+          tag=$(.github/scripts/next-version.sh)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "number=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "Next release: ${tag:-none, nothing changed}"
+
+  publish-image:
+    if: github.ref == 'refs/heads/main'
+    needs: [test, image, version]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -87,6 +107,7 @@ jobs:
           images: ghcr.io/rifatbond007/flowmind-agent
           tags: |
             type=raw,value=latest
+            type=raw,value=${{ needs.version.outputs.number }},enable=${{ needs.version.outputs.number != '' }}
             type=sha
       - uses: docker/build-push-action@v7
         with:
@@ -110,3 +131,20 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  release:
+    if: github.ref == 'refs/heads/main' && needs.version.outputs.tag != ''
+    needs: [version, publish-image, deploy-site]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the commit and publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+          NUMBER: ${{ needs.version.outputs.number }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FlowMind $TAG" --generate-notes \
+            --notes "Site: https://flowmind.asf.run · Image: \`docker pull ghcr.io/rifatbond007/flowmind-agent:$NUMBER\`"
