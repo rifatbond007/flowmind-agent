@@ -31,17 +31,25 @@ export const answerSchema = z.object({
 // Text in a request is capped, so nobody can send a huge diagram at our cost.
 const short = z.string().max(MAX_TEXT)
 
+const requestDiagram = z.object({
+  title: short,
+  nodes: z.array(nodeSchema.extend({ id: short, label: short, sub: short })).max(MAX_NODES),
+  edges: z.array(edgeSchema.extend({ from: short, to: short, label: short })).max(MAX_EDGES),
+})
+
+const coordinate = z.number().finite().min(-1e5).max(1e5)
+
+/** A diagram someone shares: the boxes and arrows, and where they dragged boxes to. Never the chat. */
+export const shareSchema = z.object({
+  diagram: requestDiagram,
+  positions: z.record(short, z.object({ x: coordinate, y: coordinate })).refine((p) => Object.keys(p).length <= MAX_NODES),
+})
+
 export const chatRequestSchema = z.object({
   messages: z
     .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(4000) }))
     .min(1)
     .max(40)
     .refine((m) => m.at(-1)?.role === 'user', 'The last message must be from the user'),
-  diagram: z
-    .object({
-      title: short,
-      nodes: z.array(nodeSchema.extend({ id: short, label: short, sub: short })).max(MAX_NODES),
-      edges: z.array(edgeSchema.extend({ from: short, to: short, label: short })).max(MAX_EDGES),
-    })
-    .nullable(),
+  diagram: requestDiagram.nullable(),
 })

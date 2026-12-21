@@ -5,6 +5,7 @@ import { readConfig } from '../server/provider.ts'
 import { EXAMPLE } from '../src/features/diagram/example.ts'
 import { CONVERSATION } from '../src/pages/landing/sections/Product/conversation.ts'
 import { createLimiter, visitorId } from '../server/limits.ts'
+import { isShareId, memoryStore, newShareId, upstashStore } from '../server/shares.ts'
 import { layout } from '../src/features/diagram/layout.ts'
 import { findPatternProblems } from '../shared/pattern.ts'
 
@@ -177,3 +178,55 @@ describe('diagram pattern', () => {
   })
 })
 
+describe('short share links', () => {
+  const share = (app: ReturnType<typeof createApp>, body: unknown) =>
+    app.request('/api/share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+
+  it('stores a diagram under a 6-character id and gives it back', async () => {
+    const app = createApp(config)
+    const res = await share(app, { diagram: EXAMPLE, positions: { web: { x: 1, y: 2 } } })
+    expect(res.status).toBe(201)
+    const { id } = await res.json()
+    expect(id).toHaveLength(6)
+    expect(isShareId(id)).toBe(true)
+    expect(await (await app.request(`/api/share/${id}`)).json()).toEqual({ diagram: EXAMPLE, positions: { web: { x: 1, y: 2 } } })
+    const short = await app.request(`/s/${id}`)
+    expect(short.status).toBe(302)
+    expect(short.headers.get('location')).toBe(`/app/#s=${id}`)
+  })
+  it('refuses broken diagrams, unknown ids and too many links', async () => {
+    const app = createApp(config)
+    expect((await share(app, { diagram: broken, positions: {} })).status).toBe(400)
+    expect((await share(app, { diagram: EXAMPLE, positions: { web: { x: Infinity, y: 0 } } })).status).toBe(400)
+    expect((await app.request('/api/share/AAAAAA')).status).toBe(404)
+    expect((await app.request('/api/share/../../x')).status).toBe(404)
+    expect((await app.request('/s/nope')).status).toBe(404)
+    for (let i = 0; i < 10; i++) await share(app, { diagram: EXAMPLE, positions: {} })
+    expect((await share(app, { diagram: EXAMPLE, positions: {} })).status).toBe(429)
+  })
+  it('says so when the store is down, and never reuses a taken id', async () => {
+    const down = { add: async () => { throw new Error('down') }, get: async () => { throw new Error('down') } }
+    const app = createApp(config, { shares: down })
+    expect((await share(app, { diagram: EXAMPLE, positions: {} })).status).toBe(503)
+    expect((await app.request('/api/share/AAAAAA')).status).toBe(503)
+    const store = memoryStore()
+    expect(await store.add('AAAAAA', 'one')).toBe(true)
+    expect(await store.add('AAAAAA', 'two')).toBe(false)
+    expect(await store.get('AAAAAA')).toBe('one')
+    expect(new Set(Array.from({ length: 200 }, newShareId)).size).toBe(200)
+  })
+  it('talks to Upstash with SET NX and keeps read links alive', async () => {
+    const sent: unknown[] = []
+    const fake = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      const command = JSON.parse(String(init?.body))
+      sent.push(command)
+      return Response.json({ result: command[0] === 'SET' ? 'OK' : 'stored' })
+    })
+    const store = upstashStore('https://db.upstash.io/', 'token', fake as typeof fetch)
+    expect(await store.add('AAAAAA', 'v')).toBe(true)
+    expect(await store.get('AAAAAA')).toBe('stored')
+    expect(sent).toEqual([['SET', 'share:AAAAAA', 'v', 'NX', 'EX', 31536000], ['GETEX', 'share:AAAAAA', 'EX', 31536000]])
+    expect(fake.mock.calls[0]![0]).toBe('https://db.upstash.io')
+    expect((fake.mock.calls[0]![1]!.headers as Record<string, string>).authorization).toBe('Bearer token')
+  })
+})
