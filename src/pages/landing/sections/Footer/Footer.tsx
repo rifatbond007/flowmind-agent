@@ -5,8 +5,8 @@ import './Footer.css'
 
 const COLUMNS: [string, [string, string][]][] = [
   ['Product', [['Chat to diagram', '#draw'], ['Checks and layout', '#check'], ['Changes', '#change'], ['Privacy', '#privacy']]],
-  ['Learn', [['Box kinds', '#diagrams'], ['Your stack', '#stack'], ['Status', '#status'], ['FAQ', '#faq']]],
-  ['Start', [['Open the app', '/app/'], ['Run it yourself', '#quickstart'], ['GitHub', GITHUB]]],
+  ['Learn', [['Box kinds', '#diagrams'], ['Your stack', '#stack'], ['What you get', '#status'], ['FAQ', '#faq']]],
+  ['Start', [['Open the app', '/app/'], ['Use cases', '#use-cases'], ['Feedback', `${GITHUB}/issues`]]],
 ]
 
 export function Footer() {

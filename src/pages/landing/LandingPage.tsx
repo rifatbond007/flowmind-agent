@@ -8,9 +8,9 @@ import { Nav } from './sections/Nav/Nav.tsx'
 import { Privacy } from './sections/Privacy/Privacy.tsx'
 import { Product } from './sections/Product/Product.tsx'
 import { PRODUCTS } from './sections/Product/products.tsx'
-import { Quickstart } from './sections/Quickstart/Quickstart.tsx'
 import { Roadmap } from './sections/Roadmap/Roadmap.tsx'
 import { Stack } from './sections/Stack/Stack.tsx'
+import { UseCases } from './sections/UseCases/UseCases.tsx'
 import { useReveal } from './ui/motion.ts'
 
 // Only composes the page. Each section owns its markup, content and styles; ui/ holds what they share.
@@ -27,7 +27,7 @@ export function LandingPage() {
         <Privacy />
         <Stack />
         <BoxKinds />
-        <Quickstart />
+        <UseCases />
         <Roadmap />
         <Faq />
         <Closing />

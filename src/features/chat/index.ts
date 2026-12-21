@@ -1,3 +1,4 @@
 export { ChatPanel } from './ChatPanel.tsx'
+export { Composer } from './Composer.tsx'
 export { useChat } from './useChat.ts'
-export { IDEAS, appLink } from './ideas.ts'
+export { appLink } from './link.ts'

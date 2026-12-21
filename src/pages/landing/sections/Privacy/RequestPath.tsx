@@ -1,6 +1,6 @@
 // One message on its way: chat -> FlowMind server -> limits -> AI provider, and the checked answer back.
 import { Logo } from '../../../../ui/Brand.tsx'
-import { Dot, Icon, MotionButton, on, percent, type IconName } from '../../ui/index.tsx'
+import { Dot, Icon, on, percent, type IconName } from '../../ui/index.tsx'
 import { useSteps } from '../../ui/motion.ts'
 
 const W = 1200
@@ -33,7 +33,7 @@ export function RequestPath() {
     <div className="route" ref={ref}>
       <div className="route-stage">
         <div className="route-card">
-          <p className="route-title"><span>Example · {scene.title}</span><MotionButton /></p>
+          <p className="route-title"><span>Example · {scene.title}</span></p>
           <div key={run}>
             <div className="route-message"><span className="who"><Icon name="person" /></span><p><b>You</b>{scene.ask}</p></div>
             {step >= 1 && <div className="route-message"><span className="who flowmind"><Logo /></span><p><b>FlowMind</b>{step >= 3 ? <span key="answer" className="rise">{scene.answer}</span> : <span className="thinking">Thinking…</span>}</p></div>}

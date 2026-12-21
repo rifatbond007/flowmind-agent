@@ -41,6 +41,12 @@ export function useChat(diagram: Diagram | null, onDiagram: (diagram: Diagram) =
     }
   }
 
+  /** Continues a saved conversation. */
+  function load(saved: ChatMessage[]) {
+    reset()
+    setMessages(saved)
+  }
+
   function reset() {
     pending.current?.abort()
     pending.current = null
@@ -61,5 +67,5 @@ export function useChat(diagram: Diagram | null, onDiagram: (diagram: Diagram) =
     else setDraft(prompt)
   }, [])
 
-  return { messages, draft, setDraft, busy, error, input, send, reset }
+  return { messages, draft, setDraft, busy, error, input, send, reset, load }
 }

@@ -11,5 +11,5 @@ export default defineConfig({
       input: { landing: resolve(import.meta.dirname, 'index.html'), app: resolve(import.meta.dirname, 'app/index.html') },
     },
   },
-  server: { proxy: { '/api': `http://127.0.0.1:${process.env.PORT ?? 8787}` } },
+  server: { proxy: { '/api': `http://127.0.0.1:${process.env.PORT ?? 8787}`, '/s/': `http://127.0.0.1:${process.env.PORT ?? 8787}` } },
 })
