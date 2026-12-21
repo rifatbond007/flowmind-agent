@@ -6,6 +6,7 @@ import { EXAMPLE } from '../src/features/diagram/example.ts'
 import { CONVERSATION } from '../src/pages/landing/sections/Product/conversation.ts'
 import { createLimiter, visitorId } from '../server/limits.ts'
 import { layout } from '../src/features/diagram/layout.ts'
+import { findPatternProblems } from '../shared/pattern.ts'
 
 const config = readConfig({ AI_API_KEY: 'xai-test' })!
 const ok = (content: unknown) => Response.json({ choices: [{ message: { content: JSON.stringify(content) } }] })
@@ -71,6 +72,20 @@ describe('POST /api/chat', () => {
     expect((await post(createApp(config, { fetcher: never }), hello)).status).toBe(502)
     expect(never).toHaveBeenCalledTimes(2)
   })
+  it('asks once to fix the pattern, but never throws away a usable diagram', async () => {
+    const offPattern: Diagram = { ...EXAMPLE, edges: [...EXAMPLE.edges, { from: 'userdb', to: 'orders', label: '', async: false }] }
+    const fixed = vi.fn().mockResolvedValueOnce(ok({ reply: 'a', diagram: offPattern })).mockResolvedValueOnce(ok({ reply: 'b', diagram: EXAMPLE }))
+    expect((await (await post(createApp(config, { fetcher: fixed }), hello)).json()).reply).toBe('b')
+    expect(fixed.mock.calls[1]![1].body).toContain('Data stores never call anything')
+
+    const stubborn = vi.fn(async () => ok({ reply: 'a', diagram: offPattern }))
+    const res = await post(createApp(config, { fetcher: stubborn }), hello)
+    expect(res.status).toBe(200)
+    expect(stubborn).toHaveBeenCalledTimes(2)
+
+    const worse = vi.fn().mockResolvedValueOnce(ok({ reply: 'a', diagram: offPattern })).mockResolvedValueOnce(ok({ reply: 'b', diagram: broken }))
+    expect((await (await post(createApp(config, { fetcher: worse }), hello)).json()).reply).toBe('a')
+  })
   it('explains a missing key, a bad request and the rate limit', async () => {
     expect((await post(createApp(null), hello)).status).toBe(503)
     expect((await post(createApp(config), { messages: [] })).status).toBe(400)
@@ -130,3 +145,35 @@ describe('protection', () => {
     expect(calls).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('diagram pattern', () => {
+  const d = (nodes: [string, Diagram['nodes'][number]['kind']][], edges: string[]): Diagram => ({
+    title: 't',
+    nodes: nodes.map(([id, kind]) => ({ id, label: id, sub: '', kind })),
+    edges: edges.map((s) => { const [from = '', to = ''] = s.split('>'); return { from, to, label: '', async: false } }),
+  })
+  it('accepts the example and the landing page diagrams', () => {
+    expect(findPatternProblems(EXAMPLE)).toEqual([])
+    for (const turn of CONVERSATION) expect(findPatternProblems(turn.diagram)).toEqual([])
+  })
+  it('finds a data store that calls out, is shared, or is read by a client', () => {
+    const bad = d([['web', 'client'], ['gw', 'gateway'], ['a', 'service'], ['b', 'service'], ['db', 'database']], ['web>gw', 'gw>a', 'gw>b', 'a>db', 'b>db', 'db>a', 'web>db'])
+    const problems = findPatternProblems(bad).join('\n')
+    expect(problems).toContain('has arrows going out')
+    expect(problems).toContain('is used by "a" and "b"')
+    expect(problems).toContain('calls "db" (database) directly')
+  })
+  it('lets a background worker use its service’s store and a CDN serve files', () => {
+    const ok = d([['web', 'client'], ['cdn', 'gateway'], ['gw', 'gateway'], ['up', 'service'], ['q', 'queue'], ['work', 'service'], ['files', 'database']],
+      ['web>cdn', 'web>gw', 'gw>up', 'up>files', 'up>q', 'q>work', 'work>files', 'cdn>files'])
+    ok.nodes[1]!.label = 'CDN'
+    expect(findPatternProblems(ok)).toEqual([])
+  })
+  it('finds services that call a gateway and parts nobody can reach', () => {
+    const bad = d([['web', 'client'], ['gw', 'gateway'], ['a', 'service'], ['lost', 'service'], ['db', 'database']], ['web>gw', 'gw>a', 'a>gw', 'lost>db'])
+    const problems = findPatternProblems(bad).join('\n')
+    expect(problems).toContain('Only clients call a gateway')
+    expect(problems).toContain('"lost" (service) cannot be reached')
+  })
+})
+
