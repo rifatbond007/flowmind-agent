@@ -24,7 +24,6 @@
 .mini text { font: 500 11px var(--mono); fill: var(--ink); }
 .mini g { animation: rise .4s var(--ease) calc(var(--i) * 90ms) backwards; }
 .words-caps { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; font: 400 0.71875rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-tertiary); }
-.words-caps span:last-child { display: flex; align-items: center; gap: 12px; }
 /* Phones: the same picture, top to bottom. */
 @media (max-width: 760px) {
   .words { margin: 0 0 48px; }

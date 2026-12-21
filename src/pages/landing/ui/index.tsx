@@ -1,6 +1,5 @@
 // The small pieces that every landing section shares.
-import { useState, type CSSProperties, type ReactNode } from 'react'
-import { setStill, useStill } from './motion.ts'
+import type { CSSProperties, ReactNode } from 'react'
 import './ui.css'
 
 export { Icon, type IconName } from './Icon.tsx'
@@ -43,31 +42,4 @@ export const Dot = ({ path, seconds = 1.3, delay = 0, loop = false, big = false 
   const size = big ? 12 : 7
   return <rect className={'dot' + on(loop, 'loop') + on(big, 'big')} x={-size / 2} y={-size / 2} width={size} height={size}
     style={{ ...vars({ '--s': `${seconds}s`, '--wait': `${delay}s` }), offsetPath: `path('${path}')` }} />
-}
-
-export function MotionButton() {
-  const still = useStill()
-  return (
-    <button type="button" className="motion" aria-label={still ? 'Play the animations' : 'Stop the animations'} title={still ? 'Play' : 'Stop'} onClick={() => setStill(!still)}>
-      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={still ? 'M4 2.5v11l9-5.5z' : 'M4 3h3v10H4zM9 3h3v10H9z'} /></svg>
-    </button>
-  )
-}
-
-export function Command({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch { /* not allowed here; the text can still be selected */ }
-  }
-  return (
-    <div className="command">
-      <span aria-hidden="true">$</span>
-      <code>{text}</code>
-      <button type="button" onClick={copy} aria-label={`Copy ${text}`}>{copied ? 'Copied' : 'Copy'}</button>
-    </div>
-  )
 }

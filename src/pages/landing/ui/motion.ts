@@ -1,12 +1,12 @@
-// One switch for everything that moves on the landing page. It starts off for people who prefer reduced
-// motion, and anyone can stop the page with the motion button. `data-motion="off"` does the same in the CSS.
+// Everything on the landing page plays by itself. It only stays still for people who turned on reduced
+// motion in their system settings; `data-motion="off"` does the same in the CSS.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 const prefersLess = matchMedia('(prefers-reduced-motion: reduce)')
 const listeners = new Set<() => void>()
 let still = false
 
-export function setStill(next: boolean) {
+function setStill(next: boolean) {
   still = next
   document.documentElement.dataset.motion = next ? 'off' : 'on'
   listeners.forEach((tell) => tell())

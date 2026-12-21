@@ -14,9 +14,9 @@ const PixelEdge = ({ at }: { at: 'top' | 'bottom' }) => (
 )
 
 const POINTS: [IconName, string, string][] = [
-  ['key', 'The key stays on the server', 'Your browser never receives the AI key. Only the FlowMind server uses it.'],
-  ['gauge', 'Limits on every request', 'Up to 8 messages a minute for one visitor, and 500 a day for everyone unless the owner changes it.'],
-  ['person', 'No account, no saved chats', 'Close the page and the conversation is gone. FlowMind has no database.'],
+  ['key', 'Nothing to set up', 'No download, no sign-up and no AI key of your own. Open the page and start typing.'],
+  ['gauge', 'Limits on every request', 'Up to 8 messages a minute for each person, so FlowMind stays fast for everyone.'],
+  ['person', 'Your chats stay with you', 'They are saved in your own browser, never on our server. Only a diagram you choose to share is stored, without the chat.'],
 ]
 
 export function Privacy() {
@@ -25,7 +25,7 @@ export function Privacy() {
       <PixelEdge at="top" />
       <div className="wide">
         <div className="night-head" data-reveal>
-          <h2>Your words go out. A diagram comes back.<br /><span>FlowMind keeps neither.</span></h2>
+          <h2>Your words go out. A diagram comes back.<br /><span>FlowMind keeps neither, unless you share it.</span></h2>
           <a className="button white" href="#faq">What happens to my text?</a>
         </div>
         <RequestPath />

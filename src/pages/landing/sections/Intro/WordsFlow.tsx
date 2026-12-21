@@ -1,7 +1,7 @@
 // Words in, diagram out: four phrases stream in, the three stages light up, one small diagram comes out.
 // Loops over three written examples.
 import type { Kind } from '../../../../../shared/diagram.ts'
-import { Dot, Icon, MotionButton, on, percent, vars, type IconName } from '../../ui/index.tsx'
+import { Dot, Icon, on, percent, vars, type IconName } from '../../ui/index.tsx'
 import { useSteps } from '../../ui/motion.ts'
 
 const W = 1200
@@ -75,7 +75,7 @@ export function WordsFlow() {
           <Mini key={`${run}-${step === 4}`} boxes={scene.boxes} />
         </div>
       </div>
-      <div className="words-caps"><span>Plain words in</span><span>Chosen, checked, arranged</span><span>One diagram out <MotionButton /></span></div>
+      <div className="words-caps"><span>Plain words in</span><span>Chosen, checked, arranged</span><span>One diagram out</span></div>
     </div>
   )
 }

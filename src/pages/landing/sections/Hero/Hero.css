@@ -5,12 +5,9 @@
 .hero-copy { grid-area: copy; }
 .hero h1 { font-size: clamp(2rem, 3.3vw, 3.1rem); line-height: 1.2; letter-spacing: -.035em; }
 .hero-copy > p { max-width: 42ch; margin: 22px 0 28px; font-size: 1.125rem; color: var(--text-secondary); text-wrap: pretty; }
-.ask { display: flex; max-width: 520px; background: var(--bg); border: 1px solid var(--text); }
-.ask input { flex: 1; min-width: 0; height: 52px; padding: 0 14px; font: inherit; color: inherit; background: none; border: 0; }
-.ask input::placeholder { color: var(--text-tertiary); opacity: 1; }
-.ask input:focus-visible { outline: none; }
-.ask:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
-.ask .button { min-height: 52px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-actions .button { min-height: 52px; padding: 0 24px; }
+.hero-copy > .hero-note { margin: 14px 0 0; font: 400 0.75rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary); }
 
 .hero-scene { grid-area: scene; position: relative; min-width: 0; }
 .bubble { position: absolute; left: 0; bottom: 5%; width: min(250px, 52%); padding: 12px 14px; font-size: 0.875rem; line-height: 1.45; background: var(--bg); border: 1px solid var(--line-strong); box-shadow: var(--shadow); opacity: 0; transform: translateY(10px); transition: opacity .4s var(--ease), transform .5s var(--ease); }

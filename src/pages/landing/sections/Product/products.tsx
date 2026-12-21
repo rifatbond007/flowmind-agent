@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { appLink } from '../../../../features/chat/index.ts'
-import { GITHUB } from '../../links.ts'
 import type { IconName, Tone } from '../../ui/index.tsx'
 import { ChangeWindow } from './windows/ChangeWindow.tsx'
 import { CheckWindow } from './windows/CheckWindow.tsx'
@@ -24,10 +23,10 @@ export const PRODUCTS: ProductProps[] = [
   {
     id: 'check', title: 'Checked, Then Arranged', tone: 'yellow', flip: true,
     body: 'The AI returns data, never a picture. Code reads every box and arrow before anything is drawn.',
-    cta: ['Read the code', `${GITHUB}/blob/main/server/agent.ts`],
+    cta: ['Try a booking system', appLink('A hotel booking system with payments and reviews')],
     features: [
-      { icon: 'check', label: 'Every arrow checked', text: 'An arrow to a missing box, a repeated name or a box with no arrows is a mistake.', link: ['See the checks', `${GITHUB}/blob/main/shared/diagram.ts`] },
-      { icon: 'repeat', label: 'Sent back once', text: 'The AI gets the list of mistakes and one chance to fix them. A broken diagram is never shown.', link: ['See the retry', `${GITHUB}/blob/main/server/agent.ts`] },
+      { icon: 'check', label: 'Every arrow checked', text: 'An arrow to a missing box, a repeated name or a box with no arrows is a mistake.', link: ['Try a video platform', appLink('A video streaming platform like YouTube')] },
+      { icon: 'repeat', label: 'Sent back once', text: 'The AI gets the list of mistakes and one chance to fix them. A broken diagram is never shown.', link: ['Try a banking app', appLink('A mobile banking app with transfers and fraud alerts')] },
       { icon: 'columns', label: 'Arranged by an algorithm', text: 'Boxes are placed in columns from clients to data, so they never overlap.', link: ['See an example', '/app/'] },
     ],
     window: <CheckWindow />,
@@ -38,7 +37,7 @@ export const PRODUCTS: ProductProps[] = [
     cta: ['Start a diagram', '/app/'],
     features: [
       { icon: 'repeat', label: 'Keep chatting', text: '“Remove payments” or “use MongoDB for products” is enough.', link: ['Open the app', '/app/'] },
-      { icon: 'keep', label: 'The rest stays', text: 'The AI is given the current diagram and told to keep every part you did not mention.', link: ['See the prompt', `${GITHUB}/blob/main/server/agent.ts`] },
+      { icon: 'keep', label: 'The rest stays', text: 'The AI is given the current diagram and told to keep every part you did not mention.', link: ['See use cases', '#use-cases'] },
       { icon: 'save', label: 'SVG and PNG', text: 'SVG stays sharp at any size. PNG drops into slides and documents.', link: ['Draw one to save', appLink('I want to build an ecommerce backend')] },
     ],
     window: <ChangeWindow />,

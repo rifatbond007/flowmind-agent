@@ -5,5 +5,4 @@
 .closing .button { color: #fff; background: #121212; }
 .closing .button:hover { background: #333; }
 .closing .closing-panel :focus-visible { outline-color: #121212; }
-.closing ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; margin-top: 16px; }
-@media (max-width: 900px) { .closing { padding-top: 24px; } .closing-panel { margin: 0 12px; padding: 72px 20px 56px; } .closing ul { flex-direction: column; gap: 16px; } }
+@media (max-width: 900px) { .closing { padding-top: 24px; } .closing-panel { margin: 0 12px; padding: 72px 20px 56px; } }

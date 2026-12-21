@@ -1,3 +1,5 @@
 export { Flow, KIND_LABEL } from './Flow.tsx'
 export { DiagramPanel } from './DiagramPanel.tsx'
 export { EXAMPLE } from './example.ts'
+export { openShare, shareIdIn, shareLink } from './share.ts'
+export type { Positions } from './layout.ts'

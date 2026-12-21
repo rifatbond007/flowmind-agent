@@ -43,20 +43,10 @@
 .dot.big { fill: var(--brand); stroke: #171717; }
 @keyframes dot { 0% { offset-distance: 0%; opacity: 0; } 12%, 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
 
-.motion { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; color: inherit; background: none; border: 1px solid var(--line-strong); }
-.motion:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-.motion svg { width: 12px; height: 12px; }
-
-.command { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 8px 8px 8px 14px; font: 400 0.8125rem/1.5 var(--mono); color: #ebebeb; background: #0e1014; }
-.command span { padding: 5px 0; color: #dbf530; }
-.command code { flex: 1; min-width: 0; padding: 5px 0; font: inherit; overflow-wrap: anywhere; }
-.command button { min-height: 30px; padding: 0 10px; font-size: 0.75rem; color: #c4c5c7; background: none; border: 0; }
-.command button:hover { color: #fff; background: #24262b; }
-
 [data-reveal] { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 [data-reveal].in { opacity: 1; transform: none; }
 
-@media (pointer: coarse) { .motion, .command button { min-width: 44px; min-height: 44px; } .button.small { min-height: 44px; } }
+@media (pointer: coarse) { .button.small { min-height: 44px; } }
 @media (max-width: 900px) {
   .label-gap { height: 24px; } .label-edge { width: 28px; height: 25px; } .label-row { height: 56px; }
   .select-wrap { padding: 48px 20px; } .select { padding: 20px 24px; }

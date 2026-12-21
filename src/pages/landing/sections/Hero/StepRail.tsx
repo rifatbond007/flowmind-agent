@@ -1,4 +1,4 @@
-import { MotionButton, vars } from '../../ui/index.tsx'
+import { vars } from '../../ui/index.tsx'
 import { STEPS } from './steps.ts'
 
 /** Six steps on one line that fills as the scene plays. A click jumps to a step. */
@@ -21,7 +21,6 @@ export function StepRail({ phase, choose }: { phase: number; choose: (phase: num
       </ol>
       <div className="rail-foot">
         <p key={phase}>{current ? <><b>{current.name}.</b> {current.text}</> : <><b>Example.</b> An ecommerce backend, finished.</>}</p>
-        <MotionButton />
       </div>
     </div>
   )

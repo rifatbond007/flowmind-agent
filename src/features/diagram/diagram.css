@@ -2,6 +2,10 @@
 .canvas-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .canvas-head h2 { font-size: 1.35rem; font-weight: 500; letter-spacing: -.02em; }
 .actions { display: flex; gap: 6px; }
+.share-status { align-self: center; font-size: 0.8125rem; color: var(--service-ink); }
+.share-error { align-self: center; font-size: 0.8125rem; color: var(--bad-ink); }
+.share-link { display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; color: var(--text-secondary); }
+.share-link input { width: 100%; padding: 8px 10px; font: 400 0.75rem var(--mono); color: var(--text); background: var(--bg); border: 1px solid var(--line-strong); }
 .tag { margin-left: 10px; padding: 2px 8px; vertical-align: .2em; font-size: 0.71875rem; font-weight: 500; letter-spacing: 0; background: var(--shade); color: var(--text-secondary); }
 
 /* diagram */
@@ -52,6 +56,12 @@
 .node.hot rect { stroke: var(--text); stroke-width: 1.6; }
 .edge-g.hot .edge { stroke: var(--text); stroke-width: 2; }
 .node:focus-visible rect { stroke: var(--text); stroke-width: 3.5; }
+/* dragging: the box follows the pointer at once, and lifts a little */
+.movable .node { cursor: grab; touch-action: none; }
+.dragging, .dragging .node { cursor: grabbing; }
+.dragging .place, .dragging .edge-g, .place.moved { transition: none; }
+.place.held .node rect { stroke: var(--text); stroke-width: 1.6; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .18)); }
+.dragging .packet { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .node, .edge-g, .edge:not(.async) { animation: none; }

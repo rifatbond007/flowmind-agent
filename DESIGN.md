@@ -214,9 +214,9 @@ Each box kind has a fill, a darker ink and a border.
 
 ## Layout
 
-Landing sections, in order: hero, intro, three product blocks, dark privacy band, your stack, box kinds, quickstart, status, FAQ, closing, footer. A ruled mono label opens most of them. Text lines up to 1344px (`.wide`) or 1182px (`.narrow`), with 24px side padding.
+Landing sections, in order: hero, intro, three product blocks, dark privacy band, your stack, box kinds, use cases, what you get, FAQ, closing, footer. A ruled mono label opens most of them. Text lines up to 1344px (`.wide`) or 1182px (`.narrow`), with 24px side padding.
 
-The app fills the screen: a 56px top bar, a 380px chat column and the canvas in the remaining space.
+The app fills the screen under a 56px top bar. It opens on a centred start screen with one large message box and no ready-made prompts. After the first message it splits into a 400px chat column and the canvas; on phones the canvas comes first.
 
 At 900px and below, both pages become one column and the landing links move into a menu. On phones the two wide animations (words to diagram, request path) become a simple stacked list.
 
@@ -230,7 +230,7 @@ The system is flat. Lines, shade fills and the dotted canvas separate areas. The
 
 Corners are square everywhere (0px). Frames and dividers are 1px. Diagram boxes are equal-sized rectangles, 52px high and at least 124px wide.
 
-A solid arrow is a direct call; a dashed arrow is an event or background work. A dashed box border means a third-party system. The canvas has 1px dots every 18px.
+A solid arrow is a direct call; a dashed arrow is an event or background work. A dashed box border means a third-party system. The canvas has 1px dots every 18px. The only raised elements in the app are the start screen's message box and a box being dragged.
 
 ## Components
 
@@ -247,13 +247,13 @@ Small kind labels form the diagram legend. They use the kind's fill and ink, wit
 One 1px frame holds related panels, divided by hairlines. Panel headings have a bottom line. There is no shadow or radius.
 
 ### Inputs / Fields
-The landing prompt joins its field and button inside one ink border; focus outlines the whole form. The app composer uses a strong-hairline border, with the send button beside it.
+The landing page has no field: its hero offers an ink and a soft button, and example prompts open the app. The app's message box has a strong-hairline border that turns ink on focus, with the send button in a bar below the text.
 
 ### Navigation
 A 56px bar with the wordmark on the left and links and actions on the right. Links are small secondary text and turn ink on hover. On the landing page the bar stays at the top.
 
 ### Landing motion
-The hero scene, intro, product windows and request path each play a short loop while on screen, through one hook, `useSteps`. The last step is always the finished state. Every loop has a stop button, and one press stops the whole page. With reduced motion the page starts stopped, on the finished states. New landing motion must use `useSteps` or stop under `data-motion="off"`.
+The hero scene, intro, product windows and request path each play a short loop while on screen, through one hook, `useSteps`. The last step is always the finished state. Loops play by themselves, with no stop button. With reduced motion set in the system, the page stays still on the finished states. New landing motion must use `useSteps` or stop under `data-motion="off"`.
 
 Everything shown in a window is a written example and is labelled as one.
 
@@ -261,7 +261,7 @@ Everything shown in a window is a written example and is labelled as one.
 Numbered rows divided by lines, one open at a time, with a yellow marker on the open row.
 
 ### Diagram
-Boxes hold a mono name and an optional sans detail. The same component serves the landing windows and the app; the app adds zoom controls and keyboard focus.
+Boxes hold a mono name and an optional sans detail. The same component serves the landing windows and the app; the app adds zoom controls, keyboard focus and moving: a box can be dragged, or moved with the arrow keys, and lifts with a soft shadow while held. Moved boxes follow at once; Reset layout and new answers glide. The start screen lists recent chats under the message box, saved in the browser only.
 
 Boxes and arrows appear column by column. After a change, existing boxes glide to their new place over 0.6s. Yellow dots run once along direct calls. Hovering or focusing a box replays its dots, strengthens its links and fades unrelated parts to 22%. With reduced motion, the diagram is shown complete and still, without dots.
 

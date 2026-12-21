@@ -9,7 +9,9 @@ const GAP = 6 // room for the arrowhead
 export interface Point { x: number; y: number }
 export interface PlacedNode extends DiagramNode { x: number; y: number; w: number; h: number; rank: number }
 export interface PlacedEdge extends DiagramEdge { d: string; rank: number; span: number; labelAt: Point | null }
-export interface Placed { width: number; height: number; nodes: PlacedNode[]; edges: PlacedEdge[] }
+export interface Placed { x: number; y: number; width: number; height: number; nodes: PlacedNode[]; edges: PlacedEdge[] }
+/** Where people dragged boxes to: the top-left corner of each moved box, by id. */
+export type Positions = Record<string, Point>
 
 export const labelWidth = (text: string) => text.length * 5.2 + 8
 
@@ -68,5 +70,31 @@ export function layout(diagram: Diagram): Placed {
   })
 
   const size = g.graph()
-  return { width: Math.ceil(size.width ?? 0), height: Math.ceil(size.height ?? 0), nodes, edges }
+  return { x: 0, y: 0, width: Math.ceil(size.width ?? 0), height: Math.ceil(size.height ?? 0), nodes, edges }
+}
+
+/** An arrow from the side of one box to the side of the other, the way the layout draws them. */
+function route(a: PlacedNode, b: PlacedNode): { d: string; labelAt: Point } {
+  const dir = b.x + b.w / 2 >= a.x + a.w / 2 ? 1 : -1
+  const start = { x: dir > 0 ? a.x + a.w : a.x, y: a.y + a.h / 2 }
+  const end = { x: dir > 0 ? b.x - GAP : b.x + b.w + GAP, y: b.y + b.h / 2 }
+  return { d: curve([start, end]), labelAt: { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 } }
+}
+
+/** Moves the boxes people dragged and redraws only the arrows that touch them. The picture grows to fit. */
+export function arrange(placed: Placed, positions: Positions): Placed {
+  const moved = new Set(Object.keys(positions).filter((id) => placed.nodes.some((n) => n.id === id)))
+  if (!moved.size) return placed
+  const nodes = placed.nodes.map((n) => (moved.has(n.id) ? { ...n, ...positions[n.id]! } : n))
+  const byId = new Map(nodes.map((n) => [n.id, n]))
+  const edges = placed.edges.map((e) => {
+    if (!moved.has(e.from) && !moved.has(e.to)) return e
+    const { d, labelAt } = route(byId.get(e.from)!, byId.get(e.to)!)
+    return { ...e, d, labelAt: e.label ? labelAt : null }
+  })
+  const left = Math.min(0, ...nodes.map((n) => n.x - PAD))
+  const top = Math.min(0, ...nodes.map((n) => n.y - PAD))
+  const right = Math.max(placed.width, ...nodes.map((n) => n.x + n.w + PAD))
+  const bottom = Math.max(placed.height, ...nodes.map((n) => n.y + n.h + PAD))
+  return { x: Math.floor(left), y: Math.floor(top), width: Math.ceil(right - left), height: Math.ceil(bottom - top), nodes, edges }
 }
